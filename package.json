@@ -1,0 +1,11 @@
+{
+  "name": "chinese-chess",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A polished browser-based Chinese chess game.",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "test": "node --test"
+  }
+}

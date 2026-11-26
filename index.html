@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="弈境中国象棋：支持本地双人和人机对弈的网页版中国象棋。"
+    />
+    <meta name="theme-color" content="#f1e5cc" />
+    <title>弈境 · 中国象棋</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-noise" aria-hidden="true"></div>
+
+    <main class="app-shell">
+      <header class="site-header">
+        <a class="brand" href="./" aria-label="弈境中国象棋首页">
+          <span class="brand-seal" aria-hidden="true">弈</span>
+          <span>
+            <strong>弈境</strong>
+            <small>中国象棋</small>
+          </span>
+        </a>
+
+        <div class="header-note">
+          <span class="header-note-line"></span>
+          <span>方寸棋盘 · 万千变化</span>
+        </div>
+      </header>
+
+      <section class="game-layout">
+        <div class="board-column">
+          <div class="board-toolbar">
+            <div class="turn-indicator" id="turn-indicator" aria-live="polite">
+              <span class="turn-dot red" id="turn-dot"></span>
+              <div>
+                <small id="turn-kicker">轮到红方</small>
+                <strong id="turn-text">请走子</strong>
+              </div>
+            </div>
+
+            <button
+              class="icon-button"
+              id="flip-button"
+              type="button"
+              aria-label="翻转棋盘"
+              title="翻转棋盘"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 7h10l-3-3M17 17H7l3 3M18 8a7 7 0 0 1 0 8M6 16a7 7 0 0 1 0-8" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="board-frame">
+            <span class="frame-corner top-left" aria-hidden="true"></span>
+            <span class="frame-corner top-right" aria-hidden="true"></span>
+            <span class="frame-corner bottom-left" aria-hidden="true"></span>
+            <span class="frame-corner bottom-right" aria-hidden="true"></span>
+
+            <div
+              class="board"
+              id="board"
+              role="application"
+              aria-label="中国象棋棋盘，点击棋子后再点击目标位置走棋"
+              tabindex="0"
+            >
+              <svg
+                class="board-grid"
+                viewBox="0 0 900 1000"
+                role="img"
+                aria-label="中国象棋棋盘"
+              >
+                <defs>
+                  <filter id="line-soften">
+                    <feGaussianBlur stdDeviation="0.3" />
+                  </filter>
+                </defs>
+
+                <g class="grid-lines" filter="url(#line-soften)">
+                  <rect x="50" y="50" width="800" height="900" />
+                  <rect x="58" y="58" width="784" height="884" />
+
+                  <path d="M50 150H850M50 250H850M50 350H850M50 450H850" />
+                  <path d="M50 550H850M50 650H850M50 750H850M50 850H850" />
+
+                  <path d="M50 50V450M50 550V950" />
+                  <path d="M850 50V450M850 550V950" />
+                  <path d="M150 50V450M150 550V950" />
+                  <path d="M250 50V450M250 550V950" />
+                  <path d="M350 50V450M350 550V950" />
+                  <path d="M450 50V450M450 550V950" />
+                  <path d="M550 50V450M550 550V950" />
+                  <path d="M650 50V450M650 550V950" />
+                  <path d="M750 50V450M750 550V950" />
+
+                  <path d="M350 50L550 250M550 50L350 250" />
+                  <path d="M350 750L550 950M550 750L350 950" />
+                </g>
+
+                <g class="position-marks">
+                  <path d="M140 140h20v20M160 140h-20v20M740 140h20v20M760 140h-20v20" />
+                  <path d="M140 240h20v20M160 240h-20v20M740 240h20v20M760 240h-20v20" />
+                  <path d="M40 340h20v20M60 340h-20v20M240 340h20v20M260 340h-20v20" />
+                  <path d="M440 340h20v20M460 340h-20v20M640 340h20v20M660 340h-20v20" />
+                  <path d="M840 340h20v20M860 340h-20v20" />
+                  <path d="M40 640h20v20M60 640h-20v20M240 640h20v20M260 640h-20v20" />
+                  <path d="M440 640h20v20M460 640h-20v20M640 640h20v20M660 640h-20v20" />
+                  <path d="M840 640h20v20M860 640h-20v20" />
+                  <path d="M140 740h20v20M160 740h-20v20M740 740h20v20M760 740h-20v20" />
+                  <path d="M140 840h20v20M160 840h-20v20M740 840h20v20M760 840h-20v20" />
+                </g>
+
+                <g class="river-text" aria-hidden="true">
+                  <text x="285" y="520">楚 河</text>
+                  <text x="615" y="520">漢 界</text>
+                </g>
+              </svg>
+
+              <div class="pieces-layer" id="pieces-layer"></div>
+              <div class="moves-layer" id="moves-layer" aria-hidden="true"></div>
+              <div class="last-move-layer" id="last-move-layer" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <div class="board-caption">
+            <span>点击棋子选中，再点击目标交叉点落子</span>
+            <span class="keyboard-hint">Esc 取消选择</span>
+          </div>
+        </div>
+
+        <aside class="control-panel" aria-label="对局控制">
+          <section class="panel-card mode-card">
+            <div class="section-heading">
+              <span>对局模式</span>
+              <span class="subtle" id="mode-note">同屏双人</span>
+            </div>
+
+            <div class="segmented-control" role="group" aria-label="选择对局模式">
+              <button class="segment active" type="button" data-mode="local">
+                双人对弈
+              </button>
+              <button class="segment" type="button" data-mode="ai">
+                人机对战
+              </button>
+            </div>
+
+            <div class="player-row">
+              <div class="player-chip black">
+                <span class="mini-piece">将</span>
+                <span>
+                  <small>黑方</small>
+                  <strong id="black-player-label">玩家二</strong>
+                </span>
+              </div>
+              <span class="vs-mark">对</span>
+              <div class="player-chip red">
+                <span class="mini-piece">帅</span>
+                <span>
+                  <small>红方</small>
+                  <strong>玩家一</strong>
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel-card status-card" id="status-card">
+            <div class="status-emblem" id="status-emblem">红</div>
+            <div>
+              <span class="status-label">当前局势</span>
+              <strong id="status-message">红方先行</strong>
+              <p id="status-detail">落子无悔，静观棋势。</p>
+            </div>
+          </section>
+
+          <section class="panel-card history-card">
+            <div class="section-heading">
+              <span>棋谱</span>
+              <span class="move-count" id="move-count">0 手</span>
+            </div>
+            <div class="history-head" aria-hidden="true">
+              <span>回合</span>
+              <span>红方</span>
+              <span>黑方</span>
+            </div>
+            <div class="history-list" id="history-list">
+              <div class="empty-history">
+                <span class="empty-history-mark">谱</span>
+                <p>棋局尚未开始</p>
+                <small>走出第一步，棋谱将在此记录</small>
+              </div>
+            </div>
+          </section>
+
+          <div class="action-grid">
+            <button class="action-button primary" type="button" id="new-game-button">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v18M3 12h18" />
+              </svg>
+              新开一局
+            </button>
+            <button class="action-button" type="button" id="undo-button" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 7-5 5 5 5M5 12h8a6 6 0 0 1 6 6" />
+              </svg>
+              悔棋
+            </button>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="site-footer">
+        <span>弈境 · 在线中国象棋</span>
+        <span>红先黑后 · 将帅不可照面</span>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
